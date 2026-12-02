@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import time
 import urllib.request
@@ -56,6 +57,7 @@ __all__ = [
     "ReviewUniverse",
     "snapshot_for_session",
     "load_delistings",
+    "load_mergers",
     "load_symbol_changes",
     "review_universe",
     "review_members_between",
@@ -659,6 +661,48 @@ def load_delistings(path: Path | None = None) -> dict[str, str]:
         dt.date.fromisoformat(last)
         out[normalize_ticker(ticker)] = last
     return out
+
+
+def load_mergers(path: Path | None = None) -> dict[str, dict]:
+    """Source-reviewed cash/stock consideration per original share.
+
+    A delisting without reviewed consideration is not a merger instruction.
+    The effective session is the first market session without the old security.
+    """
+    out = {}
+    for ticker, record in _load_listing_records(path).get("delistings", {}).items():
+        terms = record.get("merger")
+        if terms is None:
+            continue
+        old = normalize_ticker(ticker)
+        effective = str(terms["effective_session"])
+        last = str(record["last_trading_session"])
+        if dt.date.fromisoformat(effective) <= dt.date.fromisoformat(last):
+            raise ValueError(f"{old}: merger must follow last trading session")
+        successor = normalize_ticker(terms["successor"]) if terms.get("successor") else None
+        cash = float(terms["cash_per_share"])
+        stock = float(terms["stock_per_share"])
+        if (not math.isfinite(cash) or not math.isfinite(stock)
+                or cash < 0 or stock < 0 or cash + stock <= 0
+                or (stock > 0 and (not successor or successor == old))
+                or not terms.get("terms_source")):
+            raise ValueError(f"{old}: invalid reviewed merger terms")
+        out[old] = {
+            **terms, "last_trading_session": last, "effective_session": effective,
+            "successor": successor, "cash_per_share": cash, "stock_per_share": stock,
+            "source": record["source"],
+        }
+    return out
+
+
+def merger_fetch_members(tickers, after: str, through: str) -> set[str]:
+    """Include consideration securities, even outside the review universe."""
+    members = set(tickers)
+    for old, terms in sorted(load_mergers().items(), key=lambda item: item[1]["effective_session"]):
+        if (old in members and after < terms["effective_session"] <= through
+                and terms["stock_per_share"] > 0):
+            members.add(terms["successor"])
+    return members
 
 
 def load_symbol_changes(path: Path | None = None) -> dict[str, tuple[str, str]]:

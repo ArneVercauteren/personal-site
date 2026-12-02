@@ -13,7 +13,7 @@ from .contracts import canonical_json, content_hash
 
 ACCOUNTING_EVENTS = {
     "session_marked", "rebalance_reviewed", "targets_computed",
-    "fills_applied", "costs_charged",
+    "fills_applied", "costs_charged", "corporate_actions_applied",
 }
 
 
@@ -58,6 +58,7 @@ def run(strategy_id: str) -> None:
             | set(checkpoint.get("pending_target", {}))
             | universe.review_members_between(spec, migration_boundary, boundary)
         )
+        all_tickers = sorted(universe.merger_fetch_members(all_tickers, migration_boundary, boundary))
         fetch_spec = {**spec, "universe": all_tickers}
         end = (pd.Timestamp(boundary) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
         long = update._fetch_all_prices([fetch_spec], end)

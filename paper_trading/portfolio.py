@@ -29,6 +29,7 @@ import pandas as pd
 from . import costs
 from . import portfolio_state as ps
 from . import signals
+from . import universe as listing_universe
 from .contracts import CONTRACT_VERSION, ENGINE_VERSION, content_hash
 from .ledger import make_event
 
@@ -937,6 +938,37 @@ def simulate(
     return _simulate_signal(strategy, opens, closes, dollar_volume, raw_closes)
 
 
+def restore_merger_boundary(checkpoint, opens, closes, raw_closes, prices_long=None):
+    """Use the accepted last-trade snapshot if a reviewed merger erased its bar.
+
+    Never inject a tradable bar into prices_long or overwrite a genuine vendor
+    print. The existing accepted-boundary hash still has to reconcile.
+    """
+    if raw_closes is None:
+        return
+    last = checkpoint["last_processed_session"]
+    day = pd.Timestamp(last)
+    if day not in closes.index or day not in raw_closes.index:
+        return
+    for old, terms in listing_universe.load_mergers().items():
+        if (terms["last_trading_session"] != last
+                or not checkpoint.get("shares", {}).get(old)):
+            continue
+        if _finite_price(raw_closes.loc[day], old) is not None:
+            continue
+        if prices_long is not None and not prices_long.loc[
+            (prices_long["date"] == day) & (prices_long["ticker"] == old)
+        ].empty:
+            continue  # a malformed vendor bar is not a disappeared bar
+        adjusted = _finite_price(checkpoint.get("price_snapshot") or {}, old)
+        raw = _finite_price(checkpoint.get("raw_price_snapshot") or {}, old)
+        if adjusted is None or raw is None:
+            continue
+        closes.loc[day, old] = adjusted
+        raw_closes.loc[day, old] = raw
+        opens.loc[day, old] = adjusted  # boundary open is never executed
+
+
 def simulate_incremental(
     strategy: dict,
     checkpoint: dict,
@@ -976,6 +1008,7 @@ def simulate_incremental(
     last = pd.Timestamp(checkpoint["last_processed_session"])
     if last not in closes.index:
         raise ValueError(f"{strategy['id']}: checkpoint session {last.date()} is absent from prices")
+    restore_merger_boundary(checkpoint, opens, closes, raw_closes, prices_long)
     _verify_checkpoint_prices(checkpoint, closes.loc[last])
 
     existing = list(prior_curve)
@@ -987,6 +1020,9 @@ def simulate_incremental(
     decision_universe = list(active_universe or tickers)
     cash = float(checkpoint["cash"])
     shares = {ticker: float(checkpoint["shares"].get(ticker, 0.0)) for ticker in tickers}
+    missing_columns = set(_held_checkpoint_tickers(checkpoint)) - set(tickers)
+    if missing_columns:
+        raise BoundaryPriceUnavailable("missing held columns: " + ", ".join(sorted(missing_columns)))
     pending_target = {
         ticker: float(weight) for ticker, weight in checkpoint.get("pending_target", {}).items()
     }
@@ -1011,9 +1047,59 @@ def simulate_incremental(
     tail: list[dict] = []
     last_trades: list[dict] = []
     final_equity = float(checkpoint["equity"])
+    mergers = listing_universe.load_mergers()
+    previous_day = last
 
     for day in new_index:
         session = day.strftime("%Y-%m-%d")
+        execute_pending = bool(pending_target)
+        actions = []
+        # Process before validating today's held bars or executing queued orders:
+        # the predecessor no longer exists on this session.
+        for old, terms in sorted(mergers.items()):
+            effective = terms["effective_session"]
+            if not (previous_day.strftime("%Y-%m-%d") < effective <= session):
+                continue
+            qty = shares.get(old, 0.0)
+            canceled = pending_target.pop(old, 0.0)
+            if not qty and not canceled:
+                continue
+            if effective != session:
+                raise BoundaryPriceUnavailable(f"{old}: missing merger effective session {effective}")
+            successor = terms["successor"]
+            actual_qty = cash_received = actual_received = credited = 0.0
+            if qty:
+                # The engine stores adjusted-basis quantities. Translate via
+                # raw prices so the legal consideration is per actual share.
+                adj_before = _finite_price(closes.loc[previous_day], old)
+                raw_before = (_finite_price(raw_closes.loc[previous_day], old)
+                              if raw_closes is not None and previous_day in raw_closes.index else None)
+                if adj_before is None or raw_before is None:
+                    raise BoundaryPriceUnavailable(f"{old}: missing pre-merger raw/adjusted basis")
+                actual_qty = qty * adj_before / raw_before
+                cash_received = actual_qty * terms["cash_per_share"]
+                actual_received = actual_qty * terms["stock_per_share"]
+                if actual_received:
+                    adj_after = _finite_price(closes.loc[day], successor)
+                    raw_after = (_finite_price(raw_closes.loc[day], successor)
+                                 if raw_closes is not None and day in raw_closes.index else None)
+                    if adj_after is None or raw_after is None:
+                        raise BoundaryPriceUnavailable(f"{old}: missing merger successor price for {successor} on {session}")
+                    credited = actual_received * raw_after / adj_after
+                    shares[successor] += credited
+                shares[old] = 0.0
+                cash += cash_received
+            actions.append({
+                "ticker": old, "successor": successor, "shares_removed": qty,
+                "actual_shares_surrendered": actual_qty, "cash_received": cash_received,
+                "actual_successor_shares": actual_received,
+                "adjusted_successor_shares": credited, "canceled_target_weight": canceled,
+                "terms": terms,
+            })
+        if actions:
+            ledger_events.append(make_event(strategy["id"], "corporate_actions_applied", session, {
+                "actions": actions, "cash_after": cash, "shares_after": _nonzero_shares(shares),
+            }))
         if prices_long is not None:
             # The wide accounting view forward-fills missing bars. That is
             # harmless for an unheld candidate between reviews, but a real
@@ -1031,7 +1117,7 @@ def simulate_incremental(
                     f"{strategy['id']}: missing held or pending-fill prices on {session}: "
                     + ", ".join(missing_held)
                 )
-        if pending_target:
+        if execute_pending:
             equity_open = cash + _position_value(shares, opens.loc[day], tickers)
             shares, cash, trades = _apply_targets(
                 pending_target, shares, cash, opens.loc[day], equity_open, tickers,
@@ -1063,6 +1149,9 @@ def simulate_incremental(
                 decision_universe = list(chosen.members)
                 review_excluded = tuple(chosen.excluded)
                 review_renamed = tuple(chosen.renamed)
+            # Fixed-universe callers must also exclude reviewed predecessors.
+            decision_universe = [t for t in decision_universe
+                                 if t not in mergers or mergers[t]["effective_session"] > session]
             if prices_long is not None:
                 # The wide accounting frame forward-fills gaps. Candidate
                 # completeness must use real bars on this review session.
@@ -1144,6 +1233,7 @@ def simulate_incremental(
                 {**common, "weights": dict(sorted(target.items()))},
             ))
 
+        previous_day = day
         equity_close = cash + _position_value(shares, closes.loc[day], tickers)
         final_equity = equity_close
         account_peak = max(account_peak, equity_close)

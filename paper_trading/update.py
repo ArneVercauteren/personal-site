@@ -194,6 +194,9 @@ def _spec_fetch_window(spec: dict, end: str) -> tuple[list[str], str]:
         # universe even if the current membership has since changed.
         tickers = sorted(set(tickers) | set(checkpoint.get("shares", {}))
                          | set(checkpoint.get("pending_target", {})))
+        tickers = sorted(universe.merger_fetch_members(
+            tickers, checkpoint["last_processed_session"], end,
+        ))
     curve_start = portfolio.simulation_curve_start(spec)
     if "formula" in spec:
         needed = collect_all_needed_features(spec["formula"], include_exit_root=True)
@@ -272,14 +275,29 @@ def _fetch_all_prices(specs: list[dict], end: str) -> pd.DataFrame:
         # These names may be needed to mark existing shares or fill a pending
         # order. Retry gaps, but let the simulator decide whether they were
         # actually held on each date before treating a remaining gap as fatal.
-        held_gaps = prices.missing_price_tickers(
-            long, held, (boundary, *new_sessions),
-        ) if held else []
-        if held_gaps:
+        # A reviewed predecessor needs its last traded bar, not a fictional
+        # post-merger bar. Its successor must have real bars from the merger.
+        mergers = universe.load_mergers()
+        required_by_dates: dict[tuple[str, ...], list[str]] = {}
+        for ticker in held:
+            effective = mergers.get(ticker, {}).get("effective_session", "9999-12-31")
+            required = tuple(day for day in (boundary, *new_sessions) if day < effective)
+            if required:
+                required_by_dates.setdefault(required, []).append(ticker)
+        for ticker in universe.merger_fetch_members(held, boundary, end) - set(held):
+            first = min(terms["effective_session"] for terms in mergers.values()
+                        if terms["successor"] == ticker and boundary < terms["effective_session"] <= end)
+            required = tuple(day for day in new_sessions if day >= first)
+            if required:
+                required_by_dates.setdefault(required, []).append(ticker)
+        for required_dates, required_tickers in required_by_dates.items():
+            held_gaps = prices.missing_price_tickers(long, required_tickers, required_dates)
+            if not held_gaps:
+                continue
             try:
                 recovered = prices.get_ohlcv_chunked(
                     held_gaps, start, end, session=session,
-                    required_dates=(boundary, *new_sessions), missing_retries=2,
+                    required_dates=required_dates, missing_retries=2,
                 )
             except RuntimeError:
                 recovered = pd.DataFrame(columns=long.columns)
@@ -544,6 +562,7 @@ def run(strategy_ids: set[str] | None = None) -> str:
                 raise ValueError(f"{spec['id']}: checkpoint exists but public history is missing")
             boundary = pd.Timestamp(checkpoint["last_processed_session"])
             if boundary in closes.index:
+                portfolio.restore_merger_boundary(checkpoint, opens, closes, raw_closes, long)
                 raw_row = (
                     raw_closes.loc[boundary]
                     if raw_closes is not None and boundary in raw_closes.index

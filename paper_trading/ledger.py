@@ -14,7 +14,7 @@ from .contracts import CONTRACT_VERSION, ENGINE_VERSION, ContractError, canonica
 EVENT_TYPES = {
     "strategy_deployed", "migration_checkpoint", "session_marked",
     "rebalance_reviewed", "targets_computed", "fills_applied", "costs_charged",
-    "correction_proposed", "correction_accepted", "basis_rebased",
+    "correction_proposed", "correction_accepted", "basis_rebased", "corporate_actions_applied",
 }
 
 
