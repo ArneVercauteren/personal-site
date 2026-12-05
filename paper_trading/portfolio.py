@@ -1116,6 +1116,9 @@ def simulate_incremental(
                 raise BoundaryPriceUnavailable(
                     f"{strategy['id']}: missing held or pending-fill prices on {session}: "
                     + ", ".join(missing_held)
+                    + ". Check the market-data feed and verify whether any listed ticker "
+                    "merged or delisted. For confirmed events, review the corporate-action "
+                    "registry (paper_trading/delistings.json)."
                 )
         if execute_pending:
             equity_open = cash + _position_value(shares, opens.loc[day], tickers)

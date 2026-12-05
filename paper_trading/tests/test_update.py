@@ -174,11 +174,18 @@ def test_non_review_mark_ignores_unheld_gap_but_requires_held_bar():
     missing_held = full[~((full["ticker"] == "B") & (full["date"] == pd.Timestamp("2026-01-05")))]
     opens, closes = prices.long_to_wide(missing_held)
     raw, dv = prices.wide_raw_and_dollar_volume(missing_held)
-    with pytest.raises(portfolio.BoundaryPriceUnavailable, match="held.*2026-01-05.*B"):
+    with pytest.raises(
+        portfolio.BoundaryPriceUnavailable,
+        match=r"missing held or pending-fill prices on 2026-01-05: B\.",
+    ) as exc_info:
         portfolio.simulate_incremental(
             spec, checkpoint, curve, opens, closes, prices_long=missing_held,
             raw_closes=raw, dollar_volume=dv, active_universe=["A", "B", "C"],
         )
+    message = str(exc_info.value)
+    assert "Check the market-data feed" in message
+    assert "For confirmed events" in message
+    assert "paper_trading/delistings.json" in message
 
 
 def test_simulator_rejects_forward_filled_candidate_on_catch_up_review():
