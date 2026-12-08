@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "strategies": [
     {
       "id": "gen0194",
@@ -41,8 +41,8 @@
       ],
       "schema_version": 1,
       "rebalance_cadence_unit": "trading_days",
-      "last_review_date": "2026-10-08",
-      "sessions_until_review": 1,
+      "last_review_date": "2026-12-08",
+      "sessions_until_review": 42,
       "last_fill_date": "2026-10-09",
       "next_review_date": null,
       "performance": {
