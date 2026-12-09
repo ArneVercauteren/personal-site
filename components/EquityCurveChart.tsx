@@ -6,6 +6,7 @@ import {
   AreaChart,
   CartesianGrid,
   Line,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -16,6 +17,12 @@ import type { Benchmark, EquityPoint } from "@/lib/data";
 import { axisDate, compactMoney, money, shortDate, spanDays } from "@/lib/format";
 import { scaledBenchmarkOverlay } from "@/components/charts/benchmarkOverlay";
 import { CHART } from "@/components/charts/chartColors";
+import {
+  IMPLEMENTATION_WARNING_COLOR,
+  IMPLEMENTATION_WARNING_LABEL,
+  IMPLEMENTATION_WARNING_NOTE,
+  implementationWarningWindow,
+} from "@/lib/paperTradingCaveats";
 
 // Full equity curve: a terminal-style line with a faint grid, a soft area
 // fill, and hover-to-inspect tooltips. When `liveSince` is given the curve is
@@ -27,6 +34,7 @@ export function EquityCurveChart({
   currency = "USD",
   height = 200,
   liveSince,
+  implementationFixDate,
   normalized = false,
 }: {
   points: EquityPoint[];
@@ -34,6 +42,7 @@ export function EquityCurveChart({
   currency?: string;
   height?: number;
   liveSince?: string;
+  implementationFixDate?: string;
   normalized?: boolean;
 }) {
   const rawId = useId().replace(/:/g, "");
@@ -136,6 +145,7 @@ export function EquityCurveChart({
   // strictly inside the curve (some backfill before, some live after).
   const boundary = liveSince ? points.findIndex((p) => p.d >= liveSince) : -1;
   const split = boundary > 0 && boundary < points.length;
+  const warning = implementationWarningWindow(points.map((p) => p.d), liveSince, implementationFixDate);
 
   if (!split) {
     // Single-tone fallback (no backfill, or curve entirely one side).
@@ -158,6 +168,33 @@ export function EquityCurveChart({
               <XAxis {...xProps} />
               <YAxis {...yProps} />
               <Tooltip {...tooltipProps} />
+              {warning.affected ? (
+              <ReferenceArea
+                x1={warning.affected[0]}
+                x2={warning.affected[1]}
+                fill={IMPLEMENTATION_WARNING_COLOR}
+                fillOpacity={0.14}
+                stroke="none"
+                ifOverflow="hidden"
+              />
+            ) : null}
+              {warning.marker && boundary === 0 && liveSince && points[0].d === liveSince ? (
+                <ReferenceLine x={points[0].d} stroke={CHART.accent} strokeDasharray="3 3" label={{ value: "Live", position: "insideTopRight", fill: CHART.accent, fontSize: 10 }} />
+              ) : null}
+              {warning.marker ? (
+              <ReferenceLine
+                x={warning.marker}
+                stroke={IMPLEMENTATION_WARNING_COLOR}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                label={{
+                  value: IMPLEMENTATION_WARNING_LABEL,
+                  position: "insideBottomLeft",
+                  fill: IMPLEMENTATION_WARNING_COLOR,
+                  fontSize: 10,
+                }}
+              />
+            ) : null}
               <Area
                 type="monotone"
                 dataKey="v"
@@ -173,6 +210,14 @@ export function EquityCurveChart({
           </ResponsiveContainer>
         </div>
         {BenchmarkToggle ? <div className="mt-1">{BenchmarkToggle}</div> : null}
+        {warning.affected || warning.marker ? (
+        <p className="mt-2 text-xs text-ink-muted">
+          <span className="font-semibold" style={{ color: IMPLEMENTATION_WARNING_COLOR }}>
+            Implementation caution.{" "}
+          </span>
+          {IMPLEMENTATION_WARNING_NOTE}
+        </p>
+      ) : null}
       </div>
     );
   }
@@ -203,6 +248,30 @@ export function EquityCurveChart({
             <XAxis {...xProps} />
             <YAxis {...yProps} />
             <Tooltip {...tooltipProps} />
+            {warning.affected ? (
+              <ReferenceArea
+                x1={warning.affected[0]}
+                x2={warning.affected[1]}
+                fill={IMPLEMENTATION_WARNING_COLOR}
+                fillOpacity={0.14}
+                stroke="none"
+                ifOverflow="hidden"
+              />
+            ) : null}
+            {warning.marker ? (
+              <ReferenceLine
+                x={warning.marker}
+                stroke={IMPLEMENTATION_WARNING_COLOR}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                label={{
+                  value: IMPLEMENTATION_WARNING_LABEL,
+                  position: "insideBottomLeft",
+                  fill: IMPLEMENTATION_WARNING_COLOR,
+                  fontSize: 10,
+                }}
+              />
+            ) : null}
             <ReferenceLine
               x={points[boundary].d}
               stroke={CHART.accent}
@@ -255,6 +324,14 @@ export function EquityCurveChart({
         </span>
         {BenchmarkToggle}
       </p>
+      {warning.affected || warning.marker ? (
+        <p className="mt-2 text-xs text-ink-muted">
+          <span className="font-semibold" style={{ color: IMPLEMENTATION_WARNING_COLOR }}>
+            Implementation caution.{" "}
+          </span>
+          {IMPLEMENTATION_WARNING_NOTE}
+        </p>
+      ) : null}
     </div>
   );
 }

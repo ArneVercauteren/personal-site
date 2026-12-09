@@ -32,6 +32,7 @@ export function EquityExplorer({
   benchmark,
   currency = "USD",
   liveSince,
+  implementationFixDate,
 }: {
   points: EquityPoint[];
   segmentCurves?: Partial<Record<"training" | "oos", EquityPoint[]>>;
@@ -39,6 +40,7 @@ export function EquityExplorer({
   benchmark?: Benchmark;
   currency?: string;
   liveSince?: string;
+  implementationFixDate?: string;
 }) {
   const first = points[0]?.d ?? "";
   const last = points[points.length - 1]?.d ?? "";
@@ -204,6 +206,7 @@ export function EquityExplorer({
             benchmark={benchmark}
             currency={currency}
             liveSince={liveSince}
+            implementationFixDate={implementationFixDate}
           />
           <div className="mt-1">
             <DrawdownChart points={visible} liveSince={liveSince} />

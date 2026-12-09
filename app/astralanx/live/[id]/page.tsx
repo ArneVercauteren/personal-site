@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Disclaimer } from "@/components/Disclaimer";
 import { ExposureDonut } from "@/components/ExposureDonut";
 import { EquityExplorer } from "@/components/EquityExplorer";
+import { implementationFixDate } from "@/lib/paperTradingCaveats";
 import { type Regime } from "@/components/RegimeEquityChart";
 import { FormulaView } from "@/components/FormulaView";
 import { Section } from "@/components/Section";
@@ -374,6 +375,7 @@ export default async function StrategyDetailPage({
           benchmark={sp500}
           currency={meta?.base_currency ?? "USD"}
           liveSince={liveSince}
+          implementationFixDate={implementationFixDate(strategy.id)}
         />
         <div className="mt-3 flex flex-wrap gap-4 text-xs">
           <a

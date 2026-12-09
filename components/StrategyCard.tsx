@@ -3,6 +3,7 @@ import { type Benchmark, type StrategySummary, type Visibility } from "@/lib/dat
 import { money, pct, shortDate, signedPct } from "@/lib/format";
 import { EquityCurveChart } from "@/components/EquityCurveChart";
 import { StatsTable } from "@/components/StatsTable";
+import { implementationFixDate } from "@/lib/paperTradingCaveats";
 
 function Badge({ visibility }: { visibility: Visibility }) {
   if (visibility === "open") {
@@ -74,6 +75,8 @@ export function StrategyCard({
           points={normalized}
           benchmark={benchmark}
           currency={summary.base_currency ?? "USD"}
+          liveSince={liveSince}
+          implementationFixDate={implementationFixDate(summary.id)}
           normalized
         />
         {isCapacityCapped ? (

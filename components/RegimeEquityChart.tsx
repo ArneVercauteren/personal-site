@@ -17,6 +17,12 @@ import type { Benchmark, EquityPoint } from "@/lib/data";
 import { axisDate, compactMoney, money, shortDate, spanDays } from "@/lib/format";
 import { scaledBenchmarkOverlay } from "@/components/charts/benchmarkOverlay";
 import { CHART } from "@/components/charts/chartColors";
+import {
+  IMPLEMENTATION_WARNING_COLOR,
+  IMPLEMENTATION_WARNING_LABEL,
+  IMPLEMENTATION_WARNING_NOTE,
+  implementationWarningWindow,
+} from "@/lib/paperTradingCaveats";
 
 export type RegimeKind = "training" | "oos" | "live";
 
@@ -44,6 +50,7 @@ export function RegimeEquityChart({
   benchmark,
   currency = "USD",
   liveSince,
+  implementationFixDate,
   height = 260,
 }: {
   points: EquityPoint[];
@@ -51,6 +58,7 @@ export function RegimeEquityChart({
   benchmark?: Benchmark;
   currency?: string;
   liveSince?: string;
+  implementationFixDate?: string;
   height?: number;
 }) {
   const rawId = useId().replace(/:/g, "");
@@ -100,7 +108,8 @@ export function RegimeEquityChart({
   const up = points[points.length - 1].v >= points[0].v;
   const stroke = up ? CHART.gain : CHART.loss;
 
-  const markerD = liveSince
+  const warning = implementationWarningWindow(dates, liveSince, implementationFixDate);
+  const markerD = liveSince && liveSince >= first && liveSince <= last
     ? (dates.find((d) => d >= liveSince) ?? null)
     : null;
 
@@ -160,6 +169,16 @@ export function RegimeEquityChart({
                 ifOverflow="hidden"
               />
             ))}
+            {warning.affected ? (
+              <ReferenceArea
+                x1={warning.affected[0]}
+                x2={warning.affected[1]}
+                fill={IMPLEMENTATION_WARNING_COLOR}
+                fillOpacity={0.14}
+                stroke="none"
+                ifOverflow="hidden"
+              />
+            ) : null}
             <XAxis
               dataKey="d"
               tickFormatter={(d: string) => axisDate(d, span)}
@@ -206,6 +225,20 @@ export function RegimeEquityChart({
                 }}
               />
             ) : null}
+            {warning.marker ? (
+              <ReferenceLine
+                x={warning.marker}
+                stroke={IMPLEMENTATION_WARNING_COLOR}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                label={{
+                  value: IMPLEMENTATION_WARNING_LABEL,
+                  position: "insideBottomLeft",
+                  fill: IMPLEMENTATION_WARNING_COLOR,
+                  fontSize: 10,
+                }}
+              />
+            ) : null}
             <Area
               type="monotone"
               dataKey="v"
@@ -245,6 +278,14 @@ export function RegimeEquityChart({
         {BenchmarkToggle}
         {LogToggle}
       </p>
+      {warning.affected || warning.marker ? (
+        <p className="mt-2 text-xs text-ink-muted">
+          <span className="font-semibold" style={{ color: IMPLEMENTATION_WARNING_COLOR }}>
+            Implementation caution.{" "}
+          </span>
+          {IMPLEMENTATION_WARNING_NOTE}
+        </p>
+      ) : null}
     </div>
   );
 }
