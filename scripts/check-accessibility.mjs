@@ -55,6 +55,22 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${origin}/astralanx/live/gen0194`, { waitUntil: "networkidle" });
+  const postFixes = page.getByRole("button", { name: "Post-fixes live", exact: true });
+  await postFixes.click();
+  if (await postFixes.getAttribute("aria-pressed") !== "true") {
+    throw new Error("post-fixes preset did not become active");
+  }
+  if (await page.getByLabel("From", { exact: true }).inputValue() !== "2026-10-15") {
+    throw new Error("post-fixes preset did not start on October 15, 2026");
+  }
+  const status = page.getByRole("status").filter({ hasText: "observations from" });
+  if (!(await status.isVisible())) throw new Error("post-fixes performance summary missing");
+  const live = page.getByRole("button", { name: "Live", exact: true });
+  await live.click();
+  if (await live.getAttribute("aria-pressed") !== "true" ||
+      await page.getByLabel("From", { exact: true }).inputValue() !== "2026-06-15") {
+    throw new Error("live preset failed to restore deployment date");
+  }
   const checkbox = page.getByRole("checkbox").first();
   await checkbox.focus();
   const before = await checkbox.isChecked();

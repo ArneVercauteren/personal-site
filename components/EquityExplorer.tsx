@@ -92,8 +92,23 @@ export function EquityExplorer({
       out.push({ key: "live", label: "Live", from: clamp(liveStart, first, last), to: last });
     }
 
+    if (
+      implementationFixDate &&
+      liveStart &&
+      implementationFixDate > liveStart &&
+      implementationFixDate < last &&
+      points.filter((point) => point.d >= implementationFixDate).length >= 2
+    ) {
+      out.push({
+        key: "post-fixes",
+        label: "Post-fixes live",
+        from: clamp(implementationFixDate, first, last),
+        to: last,
+      });
+    }
+
     return out;
-  }, [regimes, segmentCurves, first, last, liveSince]);
+  }, [regimes, segmentCurves, points, first, last, liveSince, implementationFixDate]);
 
   const initialLive = Boolean(liveSince && liveSince >= first && liveSince <= last);
   const [from, setFrom] = useState(initialLive ? liveSince! : first);

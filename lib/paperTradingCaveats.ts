@@ -6,7 +6,7 @@ export function implementationFixDate(strategyId: string): string | undefined {
 export const IMPLEMENTATION_WARNING_COLOR = "#f59e42";
 export const IMPLEMENTATION_WARNING_LABEL = "Major fixes · Oct 15";
 export const IMPLEMENTATION_WARNING_NOTE =
-  "Live paper-trading from deployment until October 15, 2026 was likely affected by implementation bugs, including excessive rebalancing and accounting/data issues. Major fixes were completed on October 15; earlier results should be interpreted with caution. This does not imply later results are bug-free.";
+  "Live paper-trading from deployment until October 15, 2026 was likely affected by a number implementation bugs, including excessive rebalancing and accounting/data issues. Fixes were completed on October 15, 2026; earlier results in the live tracking were likely affected.";
 
 // Clamp shading to the visible window; never move the marker into a
 // date range which does not contain the actual implementation-fix date.

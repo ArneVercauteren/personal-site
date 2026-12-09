@@ -233,7 +233,7 @@ export function RegimeEquityChart({
                 strokeDasharray="4 3"
                 label={{
                   value: IMPLEMENTATION_WARNING_LABEL,
-                  position: "insideBottomLeft",
+                  position: warning.marker === first ? "insideBottomRight" : "insideBottomLeft",
                   fill: IMPLEMENTATION_WARNING_COLOR,
                   fontSize: 10,
                 }}
