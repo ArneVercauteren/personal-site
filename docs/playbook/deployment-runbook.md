@@ -11,6 +11,21 @@ detects a writer from another repository instead of silently overwriting it.
 GitHub's failed-workflow notification is the failed-update/rebalance alert. A separate weekday
 freshness workflow fails when the last good manifest is more than four calendar days old.
 
+## Frontend function size
+
+The production build reads `public/data/manifest.json` in `next.config.mjs` and excludes
+all inactive snapshot directories from Next.js server-file tracing. Archived snapshots remain
+committed and served as static public assets; the manifest-selected snapshot and committed
+strategy bundles remain available to the dashboard, strategy pages, analytics and sitemap.
+Do not delete the archive or enable larger Vercel functions just to work around trace growth.
+
+`npm run build` runs `scripts/check-function-traces.mjs` after Next's build. It rejects
+archived snapshot files in server traces and estimates route sizes from the deduplicated
+server and route trace files, with a conservative 230 MB budget below Vercel's 250 MB limit.
+This check also runs on data-only production builds even when their commits skip GitHub CI.
+The estimate is not the final Vercel package measurement; check the deployment output if
+a size failure persists.
+
 ## Before deploying a new open strategy
 
 1. Validate the scrubbed spec and run `pytest paper_trading/tests -q`.
