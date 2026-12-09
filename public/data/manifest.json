@@ -1,40 +1,40 @@
 {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-09",
   "files": {
     "benchmarks/sp500.json": {
-      "bytes": 291062,
-      "sha256": "7fa9e59da915a41925f8604e7b4450414d410c8292a8a7c26616e0b006295406"
+      "bytes": 291097,
+      "sha256": "b800ccf271ee7bf3a30f735402be2b964f2fb671fcea7433095d815bf857dd2f"
     },
     "index.json": {
-      "bytes": 10886,
-      "sha256": "aa22b01698e20f23f4bd25c93495e79de36623b77b034db648742d532f31d0a0"
+      "bytes": 10920,
+      "sha256": "edfec20e995edc51d0601687e4eb9941511a52edd7ee1cad59e9cb491772ecfe"
     },
     "strategies/gen0194/analytics.json": {
       "bytes": 1381227,
-      "sha256": "4303d3727c035c46f62d84dc1ea171a1065f7bc35f07e83ff0970b0f01235cc3"
+      "sha256": "e3a9bb4e21ee202fb0c6e345a9bd7054fdcfd7ec5b9963418dc7d63d52b17a7f"
     },
     "strategies/gen0194/live.json": {
-      "bytes": 28821,
-      "sha256": "dbffed516f7268f4db4a96a2dc01143140178c69b3fb4305566b078d4861cce1"
+      "bytes": 43820,
+      "sha256": "d2c82e43b509ac185f1a185941ecd23336da4698c48229d1b3df4a9d35d7712b"
     },
     "strategies/gen0194/provenance.json": {
       "bytes": 584,
-      "sha256": "f55bf00310bc05871822a87129fb43b7f7d0f1af50f766da7c517c5852b959cb"
+      "sha256": "c1bfb708a46a7fe2d1df2543d11c034049b453f6e37f9dcb7c5acca315346dda"
     },
     "strategies/gen0194/rebalances.json": {
-      "bytes": 106496,
-      "sha256": "25dabb7fd62ff70d87b9126f858e1f481568c1186aab65b1803c8d697485cd7e"
+      "bytes": 126622,
+      "sha256": "6798617cc88dbedf9a5ba1b39e32f2ffb7511f4c07d4ebd96a27251fdf277b99"
     },
     "strategies/gen0194/research-full.json": {
-      "bytes": 1615123,
-      "sha256": "aa1185c6c249092b48c0a54327fe23f71a323eb0b412cafc1f3b9833c872402e"
+      "bytes": 1615158,
+      "sha256": "37b43fe69f122f55353a773b7670de482515a83f3f9c0da6ed3af3882027dac8"
     },
     "strategies/gen0194/summary.json": {
-      "bytes": 37327,
-      "sha256": "4fbe25a529f093eb3f2a0f1f03b1711427c9886d7a702bac554bae259a2e67f2"
+      "bytes": 37824,
+      "sha256": "5bc16a14a8626edb299034cc564bc0fa9f9bf231fe7c1c33264601d1404095b2"
     }
   },
-  "generated_at": "2026-12-08T00:00:00Z",
+  "generated_at": "2026-12-09T00:00:00Z",
   "schema_version": 1,
-  "snapshot_id": "a1d7f5ece7034976d72f2e774a09361c58b43101abe3f5a52416ef5ed8185609"
+  "snapshot_id": "da556a8fa6be0afd2f3a1dbd3b53337c662cf233b245a0c6a43269c3b3f0f1da"
 }
