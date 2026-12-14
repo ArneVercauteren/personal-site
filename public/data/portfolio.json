@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-14",
   "base_currency": "USD",
   "strategies": [
     {
@@ -27114,10 +27114,14 @@
         {
           "d": "2026-12-11",
           "v": 88460210.87
+        },
+        {
+          "d": "2026-12-14",
+          "v": 87919887.92
         }
       ],
       "stats": {
-        "cagr": 0.1817,
+        "cagr": 0.1814,
         "sharpe": 0.81,
         "max_dd": -0.5407
       },
@@ -27127,39 +27131,35 @@
         "max_dd": -0.5407
       },
       "stats_live": {
-        "cagr": -0.354,
-        "sharpe": -2.95,
+        "cagr": -0.3573,
+        "sharpe": -3.02,
         "max_dd": -0.2094
       },
       "live_since": "2026-06-15",
       "positions": [
         {
           "ticker": "AAL",
-          "weight": 0.0124
+          "weight": 0.0123
         },
         {
           "ticker": "NU",
           "weight": 0.0112
         },
         {
+          "ticker": "ERAS",
+          "weight": 0.0111
+        },
+        {
           "ticker": "F",
           "weight": 0.0111
         },
         {
-          "ticker": "VALE",
-          "weight": 0.0111
-        },
-        {
-          "ticker": "COMP",
-          "weight": 0.011
-        },
-        {
-          "ticker": "ERAS",
+          "ticker": "BB",
           "weight": 0.0109
         },
         {
-          "ticker": "BB",
-          "weight": 0.0108
+          "ticker": "COMP",
+          "weight": 0.0107
         },
         {
           "ticker": "ERIC",
@@ -27170,112 +27170,116 @@
           "weight": 0.0107
         },
         {
-          "ticker": "RGTI",
+          "ticker": "VALE",
           "weight": 0.0106
         },
         {
-          "ticker": "CDE",
-          "weight": 0.0105
+          "ticker": "TRVI",
+          "weight": 0.0104
         },
         {
-          "ticker": "HL",
+          "ticker": "CDE",
           "weight": 0.0103
         },
         {
-          "ticker": "TRVI",
-          "weight": 0.0102
-        },
-        {
-          "ticker": "SOFI",
-          "weight": 0.0101
-        },
-        {
           "ticker": "CRVS",
+          "weight": 0.0103
+        },
+        {
+          "ticker": "RGTI",
+          "weight": 0.0103
+        },
+        {
+          "ticker": "HL",
           "weight": 0.01
         },
         {
-          "ticker": "WULF",
-          "weight": 0.0097
+          "ticker": "SOFI",
+          "weight": 0.0099
         },
         {
-          "ticker": "AG",
+          "ticker": "WULF",
           "weight": 0.0092
         },
         {
+          "ticker": "AG",
+          "weight": 0.0089
+        },
+        {
           "ticker": "PBR",
-          "weight": 0.0088
+          "weight": 0.0087
         },
         {
           "ticker": "RKT",
-          "weight": 0.0085
+          "weight": 0.0087
         },
         {
           "ticker": "BKD",
-          "weight": 0.0084
+          "weight": 0.0086
         },
         {
           "ticker": "BGC",
-          "weight": 0.0081
+          "weight": 0.008
         },
         {
           "ticker": "PTEN",
-          "weight": 0.0077
-        },
-        {
-          "ticker": "EQX",
           "weight": 0.0076
         },
         {
+          "ticker": "EQX",
+          "weight": 0.0073
+        },
+        {
           "ticker": "HBAN",
-          "weight": 0.007
+          "weight": 0.0072
         },
         {
           "ticker": "CX",
-          "weight": 0.0069
-        },
-        {
-          "ticker": "RIOT",
           "weight": 0.0068
         },
         {
           "ticker": "NOK",
+          "weight": 0.0068
+        },
+        {
+          "ticker": "RIOT",
           "weight": 0.0067
         },
         {
-          "ticker": "SVM",
-          "weight": 0.0064
+          "ticker": "AGNC",
+          "weight": 0.0063
         },
         {
-          "ticker": "AGNC",
+          "ticker": "SVM",
           "weight": 0.0062
         },
         {
-          "ticker": "NVTS",
-          "weight": 0.0058
-        },
-        {
-          "ticker": "CORZ",
-          "weight": 0.0057
+          "ticker": "ALM",
+          "weight": 0.0059
         },
         {
           "ticker": "NXE",
           "weight": 0.0057
         },
         {
-          "ticker": "ALM",
+          "ticker": "NVTS",
           "weight": 0.0056
         },
         {
-          "ticker": "APLD",
+          "ticker": "CORZ",
           "weight": 0.0054
         },
         {
+          "ticker": "APLD",
+          "weight": 0.0053
+        },
+        {
           "ticker": "NVDY",
-          "weight": 0.0052
+          "weight": 0.0051
         },
         {
           "ticker": "CLF",
-          "weight": 0.0049
+          "weight": 0.0048
         },
         {
           "ticker": "TEM",
@@ -27286,27 +27290,31 @@
           "weight": 0.0045
         },
         {
+          "ticker": "CTVA",
+          "weight": 0.0044
+        },
+        {
           "ticker": "IAG",
-          "weight": 0.0045
+          "weight": 0.0044
         },
         {
           "ticker": "UMC",
-          "weight": 0.0045
-        },
-        {
-          "ticker": "CTVA",
           "weight": 0.0043
         },
         {
           "ticker": "LPTH",
-          "weight": 0.004
+          "weight": 0.0039
         },
         {
           "ticker": "PSLV",
-          "weight": 0.0037
+          "weight": 0.0036
         },
         {
-          "ticker": "TTI",
+          "ticker": "OSS",
+          "weight": 0.0035
+        },
+        {
+          "ticker": "UEC",
           "weight": 0.0034
         },
         {
@@ -27314,7 +27322,7 @@
           "weight": 0.0033
         },
         {
-          "ticker": "OSS",
+          "ticker": "TTI",
           "weight": 0.0033
         },
         {
@@ -27322,32 +27330,28 @@
           "weight": 0.0032
         },
         {
-          "ticker": "UEC",
-          "weight": 0.0032
+          "ticker": "VISN",
+          "weight": 0.0031
         },
         {
           "ticker": "PRCH",
           "weight": 0.003
         },
         {
-          "ticker": "VISN",
-          "weight": 0.003
+          "ticker": "PCG",
+          "weight": 0.0027
         },
         {
           "ticker": "AMPX",
-          "weight": 0.0027
-        },
-        {
-          "ticker": "SGHC",
-          "weight": 0.0027
+          "weight": 0.0026
         },
         {
           "ticker": "CIFR",
           "weight": 0.0026
         },
         {
-          "ticker": "PCG",
-          "weight": 0.0025
+          "ticker": "SGHC",
+          "weight": 0.0026
         },
         {
           "ticker": "PL",
@@ -27358,19 +27362,11 @@
           "weight": 0.0019
         },
         {
-          "ticker": "RCAT",
-          "weight": 0.0018
-        },
-        {
           "ticker": "POET",
-          "weight": 0.0017
-        },
-        {
-          "ticker": "QUBT",
           "weight": 0.0016
         },
         {
-          "ticker": "VLY",
+          "ticker": "RCAT",
           "weight": 0.0016
         },
         {
@@ -27382,11 +27378,19 @@
           "weight": 0.0015
         },
         {
-          "ticker": "ONDS",
-          "weight": 0.0014
+          "ticker": "QUBT",
+          "weight": 0.0015
+        },
+        {
+          "ticker": "VLY",
+          "weight": 0.0015
         },
         {
           "ticker": "AXTI",
+          "weight": 0.0013
+        },
+        {
+          "ticker": "ONDS",
           "weight": 0.0013
         },
         {
@@ -27406,11 +27410,15 @@
           "weight": 0.0007
         },
         {
-          "ticker": "UMAC",
-          "weight": 0.0007
+          "ticker": "KEY",
+          "weight": 0.0006
         },
         {
-          "ticker": "KEY",
+          "ticker": "QBTS",
+          "weight": 0.0006
+        },
+        {
+          "ticker": "UMAC",
           "weight": 0.0006
         },
         {
@@ -27419,10 +27427,6 @@
         },
         {
           "ticker": "HBM",
-          "weight": 0.0005
-        },
-        {
-          "ticker": "QBTS",
           "weight": 0.0005
         },
         {
