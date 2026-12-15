@@ -1,40 +1,40 @@
 {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-15",
   "files": {
     "benchmarks/sp500.json": {
-      "bytes": 291202,
-      "sha256": "9c8dc5763607181b25d9bd183ccc51d574a527811ea8c9f23bc8c006819ac37d"
+      "bytes": 291237,
+      "sha256": "d812a9410cc8e9026daa8c3b29a47123d792b0eae411bc0ee715c645464a6b7c"
     },
     "index.json": {
-      "bytes": 11026,
-      "sha256": "7529dcedc5bd03d5e70e5b992cba1dcdf69c5a7f3c772f73613c0ab7bc3f0bf1"
+      "bytes": 11061,
+      "sha256": "109355995b1ab0b0d2315f3efefa681f83477e3954ac228411303df8fb42b6a0"
     },
     "strategies/gen0194/analytics.json": {
       "bytes": 1381227,
-      "sha256": "91e7b7651ca451c2bf46b72bfe89dd5bd41eeb0a41d60198bed9e16d1eb03467"
+      "sha256": "b8a32ee459c1c05d6cb831fa60d98a6e289a3b733a07d456250313c855c2c56e"
     },
     "strategies/gen0194/live.json": {
-      "bytes": 43930,
-      "sha256": "f6d93df1ed8936332afcc461475da1da43fc2525d819fa247cb092e6965d7cae"
+      "bytes": 43962,
+      "sha256": "39ec8af42fd7c8ad6b3848eba9342723ddb4da86bef51e2c1e43156b2cd29b74"
     },
     "strategies/gen0194/provenance.json": {
       "bytes": 584,
-      "sha256": "c43159d772ad60e8522f6cc19e424cfbf2c717513fcab525a982bde3d5a9483e"
+      "sha256": "3cb35996a54e80d69c4102b7df349597cbcf361f2861e4224d163c74c1e79909"
     },
     "strategies/gen0194/rebalances.json": {
-      "bytes": 138047,
-      "sha256": "7a18e3857f721221743fa98b418c5bcb7afd61f1a58833b7b6447e3f5b5e667c"
+      "bytes": 143784,
+      "sha256": "083a873307c85d0ae4c3c61c0c63ead0f37dc81f3c539da89c4e0a542ea6d2d0"
     },
     "strategies/gen0194/research-full.json": {
-      "bytes": 1615263,
-      "sha256": "2e656fcd565ae89a9c611d57af237eb4d5c7a655a99c9478d833904fd647d506"
+      "bytes": 1615298,
+      "sha256": "9407e9d9ac56b8b51f6768568774097509baa36c69278aa4bfe9c7795d35d6ad"
     },
     "strategies/gen0194/summary.json": {
-      "bytes": 37796,
-      "sha256": "76269298d614d6fa24d6a9a75e0e3ffe9ecebc9a4247e4f2097db2c1a01be23c"
+      "bytes": 37828,
+      "sha256": "284318eb2cb0a2dfd8137b1c7d4efd8e9464ddadfb0fd83351d82bd5bf0aa1e1"
     }
   },
-  "generated_at": "2026-12-14T00:00:00Z",
+  "generated_at": "2026-12-15T00:00:00Z",
   "schema_version": 1,
-  "snapshot_id": "9236c4d5d62e46413eda15ba0e3c72bf61f981c06108add48fca42719c72f261"
+  "snapshot_id": "1ddf7da7b525ffae3d5f4177bed685bcf3e14e28ada7403d47a53d176b91ee06"
 }
