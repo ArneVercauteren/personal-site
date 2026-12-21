@@ -1,3 +1,4 @@
+import { LiveInvestment } from "@/components/LiveInvestment";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { Disclaimer } from "@/components/Disclaimer";
@@ -17,6 +18,7 @@ export default function LivePage() {
   const sp500 = loadSnapshotBenchmark();
 
   const open = portfolio.strategies.filter((s) => s.visibility === "open");
+  const model = open.find(s => s.id === "gen0194")?.cost_model;
   const secured = portfolio.strategies.filter((s) => s.visibility === "secured");
 
   return (
@@ -38,6 +40,8 @@ export default function LivePage() {
         <span className="text-gain">validated</span>{" "}
         · snapshot {manifest.snapshot_id.slice(0, 8)}
       </p>
+
+      {model && <LiveInvestment benchmark={sp500} model={model} />}
 
       <section>
         <div className="mb-4 border-b border-hair pb-3">

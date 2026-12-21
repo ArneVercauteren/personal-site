@@ -1,4 +1,4 @@
-import comparison from "@/public/data/gen0194-comparison.json";
+import { LiveInvestment } from "@/components/LiveInvestment";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -307,6 +307,7 @@ export default async function StrategyDetailPage({
       </div>
 
       <div className="mt-6">
+        {strategy.id === "gen0194" && <LiveInvestment benchmark={sp500} model={meta.cost_model} />}
         <Facts meta={meta ?? defaultMeta(strategy.id, strategy.name)} />
       </div>
 
@@ -353,7 +354,7 @@ export default async function StrategyDetailPage({
         </Link>
       ) : null}
 
-      <Section eyebrow="Lifecycle" title="Training → out-of-sample → live">
+      <Section eyebrow="Published history" title="Training → out-of-sample → live">
         <h3 className="mb-2 text-base font-semibold text-ink">
           {impactBookCap ? "Capacity-capped account equity" : "Account equity"}
         </h3>
@@ -365,7 +366,6 @@ export default async function StrategyDetailPage({
           Per-phase stats are in the panels below.
         </p>
         <EquityExplorer
-          comparison={strategy.id === "gen0194" ? comparison : undefined}
           points={strategy.equity_curve}
           segmentCurves={{
             training: perf?.training.equity_curve,

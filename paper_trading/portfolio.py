@@ -1242,6 +1242,10 @@ def simulate_incremental(
                 ),
             }
             if evidence is not None:
+                from .sizing import schedule
+                record["rebalance"] = schedule(
+                    prior_w, target, review_price, review_adv, review_vol, multiplier, cfg
+                ) if target else None
                 record["review"] = {
                     **common, "members": decision_universe, "prior_weights": prior_w,
                     "targets": target, "cost_fraction": pending_cost,
@@ -1262,6 +1266,14 @@ def simulate_incremental(
             ))
 
         if evidence is not None:
+            from .sizing import schedule
+            basket = {t: q * float(closes.at[day, t]) for t, q in shares.items() if q > 0}
+            if basket:
+                entry_inputs = _review_maps(day, basket, raw_closes, closes, impact_adv, impact_volatility)
+                record["entry"] = schedule(
+                    {}, basket, *entry_inputs,
+                    costs.volatility_cost_multiplier(market_rets.loc[:day].to_numpy(), cfg), cfg
+                )
             evidence.append(record)
         previous_day = day
         equity_close = cash + _position_value(shares, closes.loc[day], tickers)

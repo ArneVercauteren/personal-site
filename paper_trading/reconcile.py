@@ -187,6 +187,8 @@ def rebuild(events, benchmark, hist=None):
     # Within a multi-session catch-up, a distribution can already be in
     # adjusted prices without a separate boundary rebase event.
     embedded = set()
+    sizing_path = OUT.with_name("gen0194-sizing.json")
+    sizing = json.loads(sizing_path.read_text()) if sizing_path.exists() else None
     for e in events:
         d = e["session"]
         if e["event_type"] != "session_marked" or d <= CUT:
@@ -194,8 +196,12 @@ def rebuild(events, benchmark, hist=None):
         path = store.parent / SID / (d + "-" + e["event_id"] + ".json")
         rec = json.loads(path.read_text())["record"]
         embedded.update((d, t) for t in rec.get("embedded", []))
+        if sizing is not None and rec.get("entry"):
+            sizing[d] = {k:rec[k] for k in ("entry","rebalance") if rec.get(k)}
     data = build(events, distributions, benchmark, embedded)
     atomic(store, hist)
+    if sizing is not None:
+        atomic(sizing_path, sizing)
     atomic(OUT, data)
     return data
 

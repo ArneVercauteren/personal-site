@@ -55,6 +55,17 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${origin}/astralanx/live/gen0194`, { waitUntil: "networkidle" });
+  const simulator = page.getByRole("region", { name: "gen0194 vs fully invested SPY" });
+  await simulator.getByRole("button", { name: "$50,000,000", exact: true }).click();
+  const amount = simulator.getByLabel("Starting amount (USD)");
+  if (await amount.inputValue() !== "50,000,000") throw new Error("amount preset failed");
+  await amount.fill("123,456.78");
+  await simulator.getByLabel("Start date").fill("2026-12-12");
+  await simulator.getByLabel("End date").fill("2026-12-14");
+  await simulator.getByRole("alert").waitFor();
+  await simulator.getByRole("button", { name: "Since fixes" }).click();
+  await simulator.getByText("Estimated values", {exact:false}).waitFor();
+  if (await amount.inputValue() !== "123,456.78") throw new Error("date reset changed capital");
   const postFixes = page.getByRole("button", { name: "Post-fixes live", exact: true });
   await postFixes.click();
   if (await postFixes.getAttribute("aria-pressed") !== "true") {
