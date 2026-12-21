@@ -51,6 +51,7 @@ export function RegimeEquityChart({
   currency = "USD",
   liveSince,
   implementationFixDate,
+  seriesName = "Account equity",
   height = 260,
 }: {
   points: EquityPoint[];
@@ -59,6 +60,7 @@ export function RegimeEquityChart({
   currency?: string;
   liveSince?: string;
   implementationFixDate?: string;
+  seriesName?: string;
   height?: number;
 }) {
   const rawId = useId().replace(/:/g, "");
@@ -209,7 +211,7 @@ export function RegimeEquityChart({
               labelFormatter={(d) => shortDate(String(d))}
               formatter={(v, name) => [
                 money(Number(v), currency),
-                name === "vBenchmark" ? (benchmark?.name ?? "S&P 500") : "Account equity",
+                name === "vBenchmark" ? (benchmark?.name ?? "S&P 500") : seriesName,
               ]}
             />
             {markerD ? (

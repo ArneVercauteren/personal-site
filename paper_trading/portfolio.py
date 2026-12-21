@@ -980,6 +980,7 @@ def simulate_incremental(
     raw_closes: pd.DataFrame | None = None,
     active_universe: list[str] | None = None,
     review_universe: Callable[[str], Any] | None = None,
+    evidence: list[dict] | None = None,
 ) -> SimResult:
     """Advance an accepted checkpoint across unseen sessions only.
 
@@ -1053,6 +1054,16 @@ def simulate_incremental(
     for day in new_index:
         session = day.strftime("%Y-%m-%d")
         execute_pending = bool(pending_target)
+        record = {"session": session}
+        if evidence is not None and raw_closes is not None:
+            # Adjusted/raw ratio changes within a catch-up run can credit
+            # distributions before a new checkpoint has been persisted.
+            record["embedded"] = [
+                t for t, q in shares.items() if q and raw_closes.at[previous_day,t] > 0
+                and raw_closes.at[day,t] > 0 and
+                closes.at[day,t] / raw_closes.at[day,t] >
+                (closes.at[previous_day,t] / raw_closes.at[previous_day,t]) * 1.00001
+            ]
         actions = []
         # Process before validating today's held bars or executing queued orders:
         # the predecessor no longer exists on this session.
@@ -1121,6 +1132,12 @@ def simulate_incremental(
                     "registry (paper_trading/delistings.json)."
                 )
         if execute_pending:
+            if evidence is not None:
+                record["execution"] = {
+                    "targets": dict(pending_target),
+                    "adjusted_open": {t: float(opens.at[day,t]) for t in tickers
+                                      if shares.get(t) or pending_target.get(t)},
+                }
             equity_open = cash + _position_value(shares, opens.loc[day], tickers)
             shares, cash, trades = _apply_targets(
                 pending_target, shares, cash, opens.loc[day], equity_open, tickers,
@@ -1224,6 +1241,14 @@ def simulate_incremental(
                     day, closes.loc[day], decision_universe, prices_long,
                 ),
             }
+            if evidence is not None:
+                record["review"] = {
+                    **common, "members": decision_universe, "prior_weights": prior_w,
+                    "targets": target, "cost_fraction": pending_cost,
+                    "inputs": {key: evaluated.get(key) for key in
+                               ("signal_features", "eligible_symbols", "portfolio_state", "scores")}
+                              if "formula" in strategy else {},
+                }
             if review_excluded:
                 # Members that had stopped trading before this session; the
                 # snapshot id alone would not reproduce the reviewed candidates.
@@ -1236,6 +1261,8 @@ def simulate_incremental(
                 {**common, "weights": dict(sorted(target.items()))},
             ))
 
+        if evidence is not None:
+            evidence.append(record)
         previous_day = day
         equity_close = cash + _position_value(shares, closes.loc[day], tickers)
         final_equity = equity_close

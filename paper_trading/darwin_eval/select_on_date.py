@@ -1282,6 +1282,8 @@ def select_tickers_on_date(
         "selected": final_selected,
         "scores": {t: scoring.ticker_scores.get(t, float("nan")) for t in final_selected},
         "eligible_count": len(scoring.eligible_tickers),
+        "signal_features": scoring.ticker_features,
+        "eligible_symbols": sorted(scoring.eligible_tickers),
         "all_scores": selection.score_candidates,
         "selection_scores": {t: scoring.ticker_scores.get(t, float("nan")) for t in selection.selected},
         "rebalance_selected": selection.selected,

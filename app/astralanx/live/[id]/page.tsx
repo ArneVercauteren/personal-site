@@ -1,3 +1,4 @@
+import comparison from "@/public/data/gen0194-comparison.json";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -364,6 +365,7 @@ export default async function StrategyDetailPage({
           Per-phase stats are in the panels below.
         </p>
         <EquityExplorer
+          comparison={strategy.id === "gen0194" ? comparison : undefined}
           points={strategy.equity_curve}
           segmentCurves={{
             training: perf?.training.equity_curve,

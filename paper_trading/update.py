@@ -594,8 +594,10 @@ def run(strategy_ids: set[str] | None = None) -> str:
                         )
                 if rebase is not None:
                     checkpoint = _rebase_boundary(spec["id"], checkpoint, boundary, rebase)
+            evidence = [] if (spec["id"] == "gen0194" and not prices.use_synthetic()
+                              and (DATA_DIR / "gen0194-comparison.json").is_file()) else None
             result = portfolio.simulate_incremental(
-                spec, checkpoint, previous["equity_curve"], opens, closes,
+                spec, checkpoint, previous["equity_curve"], opens, closes, evidence=evidence,
                 prices_long=long if "formula" in spec else None,
                 dollar_volume=dollar_volume, raw_closes=raw_closes,
                 review_universe=lambda session, spec=spec: universe.review_universe(spec, session),
@@ -606,6 +608,9 @@ def run(strategy_ids: set[str] | None = None) -> str:
                 "approve a migration candidate first"
             )
         latest_date = max(latest_date, result.as_of)
+        if evidence:
+            from .reconcile import archive
+            archive(REPO_ROOT, evidence, result.ledger_events)
         appended_events = _commit_result_to_ledger(spec, result)
         strategy_events = LEDGER_STORE.read_events(spec["id"])
         historical_trades = [
@@ -751,6 +756,18 @@ def main(argv: list[str] | None = None) -> str:
         # attempts on a failure that is identical every time.
         print(f"boundary review required: {exc}", file=sys.stderr)
         raise SystemExit(EXIT_REVIEW_REQUIRED)
+    if (not prices.use_synthetic() and (not strategy_ids or "gen0194" in strategy_ids)
+            and (DATA_DIR / "gen0194-comparison.json").is_file()):
+        # The published ledger remains authoritative. Never block its daily
+        # mark on the availability of an auxiliary market-data service.
+        from . import reconcile, crosscheck
+        for task in (reconcile, crosscheck):
+            try:
+                task.run()
+            except Exception as exc:
+                print(f"::warning::{task.__name__} failed ({type(exc).__name__}): {exc}",
+                      file=sys.stderr)
+                break
     print(f"done; as_of={as_of} (synthetic={prices.use_synthetic()})")
     return as_of
 
