@@ -7,7 +7,7 @@
     },
     "index.json": {
       "bytes": 11166,
-      "sha256": "34e6ea4502e2fba961815af874f01ecb456e591e42917bd891602f8a69942832"
+      "sha256": "f76608f74276817293a3303c0951960ec619f9b8eb01ddf6dee8ee642dbafc03"
     },
     "strategies/gen0194/analytics.json": {
       "bytes": 1381227,
@@ -19,11 +19,11 @@
     },
     "strategies/gen0194/provenance.json": {
       "bytes": 584,
-      "sha256": "563742e0f93ad8b1d124a6c358cbee57aee68f29b69efd6eee626f5bac74714f"
+      "sha256": "263156a34db62edd4bbf95e986fc47140916f25cbaaed0de182deda8a4682886"
     },
     "strategies/gen0194/rebalances.json": {
-      "bytes": 149504,
-      "sha256": "9aa9a4ad26b80b020ab27d5732232fd46c80f1be04254c7ac3fbd32a2af1d30a"
+      "bytes": 155263,
+      "sha256": "feaacd39e6382e2821c6ab604f67425f30c5203fc03b69bb07ea0ab990ec1e4e"
     },
     "strategies/gen0194/research-full.json": {
       "bytes": 1615403,
@@ -36,5 +36,5 @@
   },
   "generated_at": "2026-12-18T00:00:00Z",
   "schema_version": 1,
-  "snapshot_id": "198d704a2c78ada4fed11ad767bb6ec87b3bf6ea055476440af2f44300e50d80"
+  "snapshot_id": "93ea33060be13e19dd2f0628653ba6dfb45447086d899e556c3e2896f4162bb1"
 }
