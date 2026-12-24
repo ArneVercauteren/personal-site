@@ -1,40 +1,40 @@
 {
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-24",
   "files": {
     "benchmarks/sp500.json": {
-      "bytes": 291412,
-      "sha256": "7d0b2f91cf65b720c04cbfa610640dac1634d5b055516b693b67889e8b045e37"
+      "bytes": 291482,
+      "sha256": "614595c6ce34729f7141c8afc4b39ac3a1614513f049306684c55bc9c0437da1"
     },
     "index.json": {
-      "bytes": 11236,
-      "sha256": "55cdbb97a929fa9358fa1c16f5d9684132a10402385df1e32719c55e076799af"
+      "bytes": 11302,
+      "sha256": "8b61870836a38a57c906e2efaad29b13b8e03c58d984d3744dfbb2f2fff704c0"
     },
     "strategies/gen0194/analytics.json": {
       "bytes": 1381227,
-      "sha256": "15979d676844e3ee34d9b1a151d06d012518d8d0e72159f0c087296faf4fd645"
+      "sha256": "ecf0ed565af3a1a6f03640bf59935e49ce948c9a24d6e805df5942e03dd149ce"
     },
     "strategies/gen0194/live.json": {
-      "bytes": 44138,
-      "sha256": "bcd75d422651e488a511272300350968e2b350b9e82fe013d298f2dddd9516af"
+      "bytes": 44210,
+      "sha256": "d58df43c9da4385085337011aaec3114efafdfedaf822563283db6e726cf341f"
     },
     "strategies/gen0194/provenance.json": {
       "bytes": 584,
-      "sha256": "18840ad360987a930aa4adf7e35d979651fa0a2e24b8102a77afd0d74f0841a4"
+      "sha256": "629983cd452d3caf842cb57f5f3cc41c62f081ea0710f0f25e4419fe2451be50"
     },
     "strategies/gen0194/rebalances.json": {
-      "bytes": 155263,
-      "sha256": "935d7a53da19831a4a27670ca2454c3f6382f50fba9f8cdbfa4a611483b1687e"
+      "bytes": 155936,
+      "sha256": "ec08b9241be0466b823278c15e2e816cb03219abee376392d56da1e81863916f"
     },
     "strategies/gen0194/research-full.json": {
-      "bytes": 1615473,
-      "sha256": "ea402268cebe8161508e82fc9cfee55351f6cbf7faa54c89f51713d9a86e145a"
+      "bytes": 1615543,
+      "sha256": "de72b80464cfb690108ea3b14ab93eb35d4737848e7a693925779234a9bdadc7"
     },
     "strategies/gen0194/summary.json": {
       "bytes": 37793,
-      "sha256": "b84f8bb433c8c4ab289b5d5f115f3e541c98e445f1a3445a68c3b8b8fb686201"
+      "sha256": "c5cf469b134c0ead470ebc2f4c0211e9456fa050ef0f5e5a8a51ecc8ef0a0142"
     }
   },
-  "generated_at": "2026-12-22T00:00:00Z",
+  "generated_at": "2026-12-24T00:00:00Z",
   "schema_version": 1,
-  "snapshot_id": "c5d6013f702d879836442066945619075442c0b4434290bc8451dccc137b961c"
+  "snapshot_id": "999a318e218c5b70a25a3660b58141e8af61b77335bec8e432c771d90df64d67"
 }
