@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 
@@ -56,9 +57,19 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${origin}/astralanx/live/gen0194`, { waitUntil: "networkidle" });
   const simulator = page.getByRole("region", { name: "gen0194 vs fully invested SPY" });
-  await simulator.getByRole("button", { name: "$50,000,000", exact: true }).click();
+  const manifest = JSON.parse(readFileSync("public/data/manifest.json", "utf8"));
+  const index = JSON.parse(readFileSync(`public/data/snapshots/${manifest.snapshot_id}/index.json`, "utf8"));
+  const capacity = index.strategies.find(s => s.id === "gen0194").cost_model.impact_book_cap;
+  const capacityInput = capacity.toLocaleString("en-US", { maximumFractionDigits: 2 });
   const amount = simulator.getByLabel("Starting amount (USD)");
-  if (await amount.inputValue() !== "50,000,000") throw new Error("amount preset failed");
+  const capacityPreset = simulator.getByRole("button", { name: "Capacity", exact: true });
+  if (await amount.inputValue() !== capacityInput || await capacityPreset.getAttribute("aria-pressed") !== "true") {
+    throw new Error("default amount did not match the strategy capacity");
+  }
+  await simulator.getByText("Estimated values", {exact:false}).waitFor();
+  const amountPreset = capacityInput === "50,000,000" ? "1,000,000" : "50,000,000";
+  await simulator.getByRole("button", { name: "$" + amountPreset, exact: true }).click();
+  if (await amount.inputValue() !== amountPreset) throw new Error("amount preset failed");
   await amount.fill("123,456.78");
   await simulator.getByLabel("Start date").fill("2026-12-12");
   await simulator.getByLabel("End date").fill("2026-12-14");
@@ -66,6 +77,9 @@ try {
   await simulator.getByRole("button", { name: "Since fixes" }).click();
   await simulator.getByText("Estimated values", {exact:false}).waitFor();
   if (await amount.inputValue() !== "123,456.78") throw new Error("date reset changed capital");
+  await capacityPreset.click();
+  if (await amount.inputValue() !== capacityInput) throw new Error("capacity preset failed to restore default");
+  await simulator.getByText("Estimated values", {exact:false}).waitFor();
   const postFixes = page.getByRole("button", { name: "Post-fixes live", exact: true });
   await postFixes.click();
   if (await postFixes.getAttribute("aria-pressed") !== "true") {

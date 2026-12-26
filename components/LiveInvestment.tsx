@@ -15,7 +15,11 @@ const chip = "rounded border border-hair px-2 py-1 text-xs hover:text-accent ari
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 export function LiveInvestment({ benchmark, model }: { benchmark: Benchmark; model: CostModel }) {
-  const [input, setInput] = useState("100,000");
+  const cap = model.impact_book_cap ?? 0;
+  const capacityInput = cap.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const capacityAmount = parseAmount(capacityInput);
+  const hasCapacity = Number.isFinite(capacityAmount);
+  const [input, setInput] = useState(hasCapacity ? capacityInput : "100,000");
   const [from, setFrom] = useState(fix);
   const [to, setTo] = useState(data.through);
   const amount = parseAmount(input);
@@ -24,7 +28,6 @@ export function LiveInvestment({ benchmark, model }: { benchmark: Benchmark; mod
   const gap = ending - (result?.market ?? 0);
   const start = result?.strategy[0].d ?? from;
   const end = result?.strategy.at(-1)?.d ?? to;
-  const cap = model.impact_book_cap ?? 0;
 
   return (
     <section className="panel my-8 min-w-0 space-y-5 p-4 sm:p-6" aria-labelledby="investment-title">
@@ -43,10 +46,14 @@ export function LiveInvestment({ benchmark, model }: { benchmark: Benchmark; mod
               onChange={e => setInput(e.target.value)} />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
-            {[10000, 100000, 1000000, 50000000].map(n => (
+            {[10000, 100000, 1000000, 50000000].filter(n => n !== capacityAmount).map(n => (
               <button key={n} className={chip} aria-pressed={amount === n}
                 onClick={() => setInput(n.toLocaleString("en-US"))}>{money(n)}</button>
             ))}
+            {hasCapacity && (
+              <button className={chip} aria-pressed={amount === capacityAmount}
+                onClick={() => setInput(capacityInput)}>Capacity</button>
+            )}
           </div>
         </div>
         <div className="grid min-w-0 gap-x-3 gap-y-2 sm:col-span-2 sm:grid-cols-2">
